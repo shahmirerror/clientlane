@@ -12,6 +12,6 @@ class Channel extends Model
     protected $fillable = [
         'name',
         'type',
-        // Add other relevant fields
+        'description'
     ];
 }
