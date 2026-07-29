@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\EmailResource\Pages;
 
 use App\Filament\Resources\EmailResource;
-use Filament\Actions;
+use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
 class EditEmail extends EditRecord
@@ -13,7 +13,7 @@ class EditEmail extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\DeleteAction::make(),
+            DeleteAction::make(),
         ];
     }
 }

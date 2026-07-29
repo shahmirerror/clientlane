@@ -2,37 +2,45 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\ChannelResource\Pages;
+use App\Filament\Resources\ChannelResource\Pages\CreateChannel;
+use App\Filament\Resources\ChannelResource\Pages\EditChannel;
+use App\Filament\Resources\ChannelResource\Pages\ListChannels;
 use App\Models\Channel;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 class ChannelResource extends Resource
 {
     protected static ?string $model = Channel::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-share';
-    protected static ?string $navigationGroup = 'Engagement';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-share';
 
-    public static function form(Form $form): Form
+    protected static string|\UnitEnum|null $navigationGroup = 'Engagement';
+
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\TextInput::make('name')
+        return $schema->components([
+            TextInput::make('name')
                 ->label('Channel Name')
                 ->required(),
-            Forms\Components\Select::make('type')
+            Select::make('type')
                 ->label('Channel Type')
                 ->options([
                     'email' => 'Email',
                     'phone' => 'Phone',
                     'social_media' => 'Social Media',
-                    'other' => 'Other'
+                    'other' => 'Other',
                 ])
                 ->nullable(),
-            Forms\Components\Textarea::make('description')
+            Textarea::make('description')
                 ->label('Description')
                 ->nullable(),
         ]);
@@ -42,18 +50,18 @@ class ChannelResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')->label('Channel Name'),
-                Tables\Columns\TextColumn::make('type')->label('Channel Type'),
+                TextColumn::make('name')->label('Channel Name'),
+                TextColumn::make('type')->label('Channel Type'),
             ])
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -61,9 +69,9 @@ class ChannelResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListChannels::route('/'),
-            'create' => Pages\CreateChannel::route('/create'),
-            'edit' => Pages\EditChannel::route('/{record}/edit'),
+            'index' => ListChannels::route('/'),
+            'create' => CreateChannel::route('/create'),
+            'edit' => EditChannel::route('/{record}/edit'),
         ];
     }
 }

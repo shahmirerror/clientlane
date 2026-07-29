@@ -14,11 +14,18 @@ class Email extends Model
         'subject',
         'body',
         'sent_at',
-        'status'
+        'status',
     ];
 
     public function contact()
     {
         return $this->belongsTo(Contact::class);
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'sent_at' => 'datetime',
+        ];
     }
 }

@@ -2,51 +2,53 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\CompanyResource\Pages;
-use App\Filament\Resources\CompanyResource\RelationManagers;
+use App\Filament\Resources\CompanyResource\Pages\CreateCompany;
+use App\Filament\Resources\CompanyResource\Pages\EditCompany;
+use App\Filament\Resources\CompanyResource\Pages\ListCompanies;
 use App\Models\Company;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Schema;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class CompanyResource extends Resource
 {
     protected static ?string $model = Company::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-building-library';
-    protected static ?string $navigationGroup = 'Organization';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-building-library';
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Organization';
     // protected static ?int $navigationSort = 4;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\TextInput::make('name')
+        return $schema
+            ->components([
+                TextInput::make('name')
                     ->required()
                     ->maxLength(255),
-                    
-                Forms\Components\TextInput::make('email')
+
+                TextInput::make('email')
                     ->email()
                     ->maxLength(255),
-                    
-                Forms\Components\TextInput::make('phone')
+
+                TextInput::make('phone')
                     ->tel()
                     ->maxLength(255),
-                    
-                Forms\Components\TextInput::make('address')
+
+                TextInput::make('address')
                     ->maxLength(255),
-                    
-                Forms\Components\TextInput::make('city')
+
+                TextInput::make('city')
                     ->maxLength(255),
-                    
-                Forms\Components\TextInput::make('state')
+
+                TextInput::make('state')
                     ->maxLength(255),
-                    
-                Forms\Components\TextInput::make('country')
+
+                TextInput::make('country')
                     ->maxLength(255),
             ]);
     }
@@ -60,12 +62,12 @@ class CompanyResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -80,9 +82,9 @@ class CompanyResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListCompanies::route('/'),
-            'create' => Pages\CreateCompany::route('/create'),
-            'edit' => Pages\EditCompany::route('/{record}/edit'),
+            'index' => ListCompanies::route('/'),
+            'create' => CreateCompany::route('/create'),
+            'edit' => EditCompany::route('/{record}/edit'),
         ];
     }
 }

@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\InboxResource\Pages;
 
 use App\Filament\Resources\InboxResource;
-use Filament\Actions;
+use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
 class EditInbox extends EditRecord
@@ -13,7 +13,7 @@ class EditInbox extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\DeleteAction::make(),
+            DeleteAction::make(),
         ];
     }
 }

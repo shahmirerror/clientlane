@@ -15,4 +15,11 @@ class Inbox extends Model
         'sender',
         'received_at',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'received_at' => 'datetime',
+        ];
+    }
 }

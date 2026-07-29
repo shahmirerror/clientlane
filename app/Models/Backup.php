@@ -10,8 +10,9 @@ class Backup extends Model
     use HasFactory;
 
     protected $fillable = [
+        'name',
+        'description',
         'file_path',
         'created_at',
-        // Add other relevant fields
     ];
 }

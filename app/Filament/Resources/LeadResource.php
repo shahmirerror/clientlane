@@ -2,35 +2,42 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\LeadResource\Pages;
+use App\Filament\Resources\LeadResource\Pages\CreateLead;
+use App\Filament\Resources\LeadResource\Pages\EditLead;
+use App\Filament\Resources\LeadResource\Pages\ListLeads;
 use App\Models\Lead;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 class LeadResource extends Resource
 {
     protected static ?string $model = Lead::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-users';
-    protected static ?string $navigationGroup = 'Sales & CRM';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-users';
 
-    public static function form(Form $form): Form
+    protected static string|\UnitEnum|null $navigationGroup = 'Sales & CRM';
+
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\TextInput::make('name')
+        return $schema->components([
+            TextInput::make('name')
                 ->label('Lead Name')
                 ->required(),
-            Forms\Components\TextInput::make('email')
+            TextInput::make('email')
                 ->label('Email')
                 ->email()
                 ->required(),
-            Forms\Components\TextInput::make('phone')
+            TextInput::make('phone')
                 ->label('Phone Number')
                 ->nullable(),
-            Forms\Components\Select::make('status')
+            Select::make('status')
                 ->label('Status')
                 ->options([
                     'new' => 'New',
@@ -47,20 +54,20 @@ class LeadResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')->label('Lead Name'),
-                Tables\Columns\TextColumn::make('email')->label('Email'),
-                Tables\Columns\TextColumn::make('phone')->label('Phone Number'),
-                Tables\Columns\TextColumn::make('status')->label('Status'),
+                TextColumn::make('name')->label('Lead Name'),
+                TextColumn::make('email')->label('Email'),
+                TextColumn::make('phone')->label('Phone Number'),
+                TextColumn::make('status')->label('Status'),
             ])
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -68,9 +75,9 @@ class LeadResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListLeads::route('/'),
-            'create' => Pages\CreateLead::route('/create'),
-            'edit' => Pages\EditLead::route('/{record}/edit'),
+            'index' => ListLeads::route('/'),
+            'create' => CreateLead::route('/create'),
+            'edit' => EditLead::route('/{record}/edit'),
         ];
     }
 }

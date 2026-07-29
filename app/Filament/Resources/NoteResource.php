@@ -2,39 +2,42 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\NoteResource\Pages;
-use App\Filament\Resources\NoteResource\RelationManagers;
+use App\Filament\Resources\NoteResource\Pages\CreateNote;
+use App\Filament\Resources\NoteResource\Pages\EditNote;
+use App\Filament\Resources\NoteResource\Pages\ListNotes;
 use App\Models\Note;
-use Filament\Forms;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Form;
+use Filament\Forms\Components\Textarea;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class NoteResource extends Resource
 {
     protected static ?string $model = Note::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-light-bulb';
-    protected static ?string $navigationGroup = 'Sales & CRM';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-light-bulb';
 
-    public static function form(Form $form): Form
+    protected static string|\UnitEnum|null $navigationGroup = 'Sales & CRM';
+
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Select::make('contact_id')
                     ->relationship(
                         name: 'contact',
                         modifyQueryUsing: fn (Builder $query) => $query->select(['id', 'first_name', 'last_name'])->orderBy('first_name'),
-                        titleAttribute: fn ($record) => trim($record?->first_name . ' ' . $record?->last_name)
                     )
+                    ->getOptionLabelFromRecordUsing(fn ($record): string => $record->name)
                     ->searchable(['first_name', 'last_name'])
                     ->preload()
                     ->nullable(),
-    
+
                 Select::make('deal_id')
                     ->relationship(
                         name: 'deal',
@@ -44,8 +47,8 @@ class NoteResource extends Resource
                     ->searchable()
                     ->preload()
                     ->nullable(),
-    
-                Forms\Components\Textarea::make('content')
+
+                Textarea::make('content')
                     ->required()
                     ->columnSpanFull(),
             ]);
@@ -60,12 +63,12 @@ class NoteResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -80,9 +83,9 @@ class NoteResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListNotes::route('/'),
-            'create' => Pages\CreateNote::route('/create'),
-            'edit' => Pages\EditNote::route('/{record}/edit'),
+            'index' => ListNotes::route('/'),
+            'create' => CreateNote::route('/create'),
+            'edit' => EditNote::route('/{record}/edit'),
         ];
     }
 }

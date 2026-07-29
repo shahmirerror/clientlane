@@ -2,24 +2,26 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\FinancialReportResource\Pages;
-use App\Models\FinancialReport; // Assuming a FinancialReport model exists
-use Filament\Forms;
-use Filament\Forms\Form;
-use Filament\Resources\Resource;
-use Filament\Tables;
+use App\Filament\Resources\FinancialReportResource\Pages\CreateFinancialReport;
+use App\Filament\Resources\FinancialReportResource\Pages\EditFinancialReport;
+use App\Filament\Resources\FinancialReportResource\Pages\ListFinancialReports;
+use App\Models\FinancialReport;
+use Filament\Actions\EditAction;
+use Filament\Resources\Resource; // Assuming a FinancialReport model exists
+use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 
 class FinancialReportResource extends Resource
 {
     protected static ?string $model = FinancialReport::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-currency-dollar';
-    protected static ?string $navigationGroup = 'Reports & Analytics';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-currency-dollar';
 
-    public static function form(Form $form): Form
+    protected static string|\UnitEnum|null $navigationGroup = 'Reports & Analytics';
+
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
+        return $schema->components([
             // Define the form fields for the Financial Report
         ]);
     }
@@ -30,17 +32,17 @@ class FinancialReportResource extends Resource
             ->columns([
                 // Define the columns for the Financial Report table
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ]);
     }
 
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListFinancialReports::route('/'),
-            'create' => Pages\CreateFinancialReport::route('/create'),
-            'edit' => Pages\EditFinancialReport::route('/{record}/edit'),
+            'index' => ListFinancialReports::route('/'),
+            'create' => CreateFinancialReport::route('/create'),
+            'edit' => EditFinancialReport::route('/{record}/edit'),
         ];
     }
 }

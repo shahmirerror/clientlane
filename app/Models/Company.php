@@ -10,7 +10,13 @@ class Company extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name'
+        'name',
+        'email',
+        'phone',
+        'address',
+        'city',
+        'state',
+        'country',
     ];
 
     public function contacts()

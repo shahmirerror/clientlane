@@ -11,10 +11,18 @@ class Activity extends Model
 
     protected $fillable = [
         'contact_id',
+        'deal_id',
         'type',
         'description',
-        'due_date'
+        'scheduled_at',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'scheduled_at' => 'datetime',
+        ];
+    }
 
     public function contact()
     {

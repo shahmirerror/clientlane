@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Enums\TaskStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Xentixar\WorkflowManager\Contracts\WorkflowsContract;
+use Xentixar\WorkflowManager\Traits\HasWorkflows;
 
-class Task extends Model
+class Task extends Model implements WorkflowsContract
 {
-    use HasFactory;
+    use HasFactory, HasWorkflows;
 
     protected $fillable = [
         'contact_id',
@@ -15,8 +18,21 @@ class Task extends Model
         'title',
         'description',
         'status',
-        'due_date'
+        'due_date',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => TaskStatus::class,
+            'due_date' => 'datetime',
+        ];
+    }
+
+    public static function getStates(): string
+    {
+        return TaskStatus::class;
+    }
 
     public function contact()
     {

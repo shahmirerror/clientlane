@@ -11,11 +11,10 @@ class Deal extends Model
 
     protected $fillable = [
         'contact_id',
+        'company_id',
         'title',
-        'value',
+        'amount',
         'stage',
-        'expected_close_date',
-        'description'
     ];
 
     public function contact()

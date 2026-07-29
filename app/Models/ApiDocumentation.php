@@ -17,4 +17,12 @@ class ApiDocumentation extends Model
         'parameters',
         'response',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'parameters' => 'array',
+            'response' => 'array',
+        ];
+    }
 }

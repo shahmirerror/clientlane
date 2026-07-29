@@ -15,4 +15,12 @@ class Milestone extends Model
         'due_date',
         'completed',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'due_date' => 'date',
+            'completed' => 'boolean',
+        ];
+    }
 }

@@ -2,34 +2,48 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\CallResource\Pages;
+use App\Filament\Resources\CallResource\Pages\CreateCall;
+use App\Filament\Resources\CallResource\Pages\EditCall;
+use App\Filament\Resources\CallResource\Pages\ListCalls;
 use App\Models\Call;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class CallResource extends Resource
 {
     protected static ?string $model = Call::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-phone';
-    protected static ?string $navigationGroup = 'Engagement';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-phone';
 
-    public static function form(Form $form): Form
+    protected static string|\UnitEnum|null $navigationGroup = 'Engagement';
+
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Select::make('contact_id')
-                ->relationship('contact', 'name')
-                ->searchable()
+        return $schema->components([
+            Select::make('contact_id')
+                ->relationship(
+                    name: 'contact',
+                    modifyQueryUsing: fn (Builder $query) => $query
+                        ->select(['id', 'first_name', 'last_name'])
+                        ->orderBy('first_name'),
+                )
+                ->getOptionLabelFromRecordUsing(fn ($record): string => $record->name)
+                ->searchable(['first_name', 'last_name'])
                 ->preload()
                 ->required(),
-            Forms\Components\TextInput::make('duration')
+            TextInput::make('duration')
                 ->label('Duration (minutes)')
                 ->nullable()
                 ->numeric(),
-            Forms\Components\Select::make('status')
+            Select::make('status')
                 ->label('Status')
                 ->options([
                     'pending' => 'Pending',
@@ -45,19 +59,19 @@ class CallResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('contact.name')->label('Contact'),
-                Tables\Columns\TextColumn::make('duration')->label('Duration'),
-                Tables\Columns\TextColumn::make('status')->label('Status'),
+                TextColumn::make('contact.name')->label('Contact'),
+                TextColumn::make('duration')->label('Duration'),
+                TextColumn::make('status')->label('Status'),
             ])
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -65,9 +79,9 @@ class CallResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListCalls::route('/'),
-            'create' => Pages\CreateCall::route('/create'),
-            'edit' => Pages\EditCall::route('/{record}/edit'),
+            'index' => ListCalls::route('/'),
+            'create' => CreateCall::route('/create'),
+            'edit' => EditCall::route('/{record}/edit'),
         ];
     }
 }

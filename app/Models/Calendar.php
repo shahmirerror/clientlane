@@ -8,19 +8,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Calendar extends Model
 {
     protected $fillable = [
-        'title', 
-        'start', 
-        'end', 
-        'description', 
-        'color', 
-        'all_day', 
-        'user_id'
+        'title',
+        'start',
+        'end',
+        'description',
+        'color',
+        'all_day',
+        'user_id',
     ];
 
     protected $casts = [
         'start' => 'datetime',
         'end' => 'datetime',
-        'all_day' => 'boolean'
+        'all_day' => 'boolean',
     ];
 
     public function user(): BelongsTo

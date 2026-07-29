@@ -13,11 +13,11 @@ class UserCredential extends Model
         'user_id',
         'name',
         'auth_type',
-        'config'
+        'config',
     ];
 
     protected $casts = [
-        'config' => 'json'
+        'config' => 'json',
     ];
 
     public function user()

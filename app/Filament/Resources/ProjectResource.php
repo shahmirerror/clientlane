@@ -2,35 +2,42 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\ProjectResource\Pages;
+use App\Filament\Resources\ProjectResource\Pages\CreateProject;
+use App\Filament\Resources\ProjectResource\Pages\EditProject;
+use App\Filament\Resources\ProjectResource\Pages\ListProjects;
 use App\Models\Project;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 class ProjectResource extends Resource
 {
     protected static ?string $model = Project::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-group';
-    protected static ?string $navigationLabel = 'Projects';
-    protected static ?string $navigationGroup = 'Tasks & Workflow';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-rectangle-group';
 
-    public static function form(Form $form): Form
+    protected static ?string $navigationLabel = 'Projects';
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Tasks & Workflow';
+
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\TextInput::make('name')
+        return $schema->components([
+            TextInput::make('name')
                 ->label('Project Name')
                 ->required(),
-            Forms\Components\Textarea::make('description')
+            Textarea::make('description')
                 ->label('Description')
                 ->nullable(),
-            Forms\Components\DatePicker::make('start_date')
+            DatePicker::make('start_date')
                 ->label('Start Date')
                 ->nullable(),
-            Forms\Components\DatePicker::make('end_date')
+            DatePicker::make('end_date')
                 ->label('End Date')
                 ->nullable(),
         ]);
@@ -40,26 +47,21 @@ class ProjectResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')->label('Project Name'),
-                Tables\Columns\TextColumn::make('start_date')->label('Start Date'),
-                Tables\Columns\TextColumn::make('end_date')->label('End Date'),
+                TextColumn::make('name')->label('Project Name'),
+                TextColumn::make('start_date')->label('Start Date'),
+                TextColumn::make('end_date')->label('End Date'),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-            ])
-            // Add actions to include create button
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\CreateAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ]);
     }
 
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListProjects::route('/'),
-            'create' => Pages\CreateProject::route('/create'),
-            'edit' => Pages\EditProject::route('/{record}/edit'),
+            'index' => ListProjects::route('/'),
+            'create' => CreateProject::route('/create'),
+            'edit' => EditProject::route('/{record}/edit'),
         ];
     }
 }

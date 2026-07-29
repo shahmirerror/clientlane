@@ -2,60 +2,71 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\EmployeeResource\Pages;
+use App\Filament\Resources\EmployeeResource\Pages\CreateEmployee;
+use App\Filament\Resources\EmployeeResource\Pages\EditEmployee;
+use App\Filament\Resources\EmployeeResource\Pages\ListEmployees;
 use App\Models\Employee;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 class EmployeeResource extends Resource
 {
     protected static ?string $model = Employee::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-user-group';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user-group';
+
     protected static ?string $navigationLabel = 'Employees';
-    protected static ?string $navigationGroup = 'Organization';
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Organization';
     // protected static ?int $navigationSort = 4;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Section::make('Personal Information')
+        return $schema->components([
+            Section::make('Personal Information')
                 ->schema([
-                    Forms\Components\TextInput::make('first_name')
+                    TextInput::make('first_name')
                         ->required()
                         ->maxLength(50),
-                    Forms\Components\TextInput::make('last_name')
+                    TextInput::make('last_name')
                         ->required()
                         ->maxLength(50),
-                    Forms\Components\TextInput::make('email')
+                    TextInput::make('email')
                         ->email()
                         ->required()
                         ->unique(ignoreRecord: true),
-                    Forms\Components\TextInput::make('phone')
+                    TextInput::make('phone')
                         ->tel()
                         ->nullable(),
                 ]),
 
-            Forms\Components\Section::make('Employment Details')
+            Section::make('Employment Details')
                 ->schema([
-                    Forms\Components\Select::make('organization_id')
+                    Select::make('organization_id')
                         ->relationship('organization', 'name')
                         ->label('Organization')
                         ->searchable()
                         ->preload()
                         ->nullable(),
-                    Forms\Components\Select::make('department_id')
+                    Select::make('department_id')
                         ->relationship('department', 'name')
                         ->label('Department')
                         ->searchable()
                         ->preload()
                         ->nullable(),
-                    Forms\Components\TextInput::make('position')
+                    TextInput::make('position')
                         ->nullable(),
-                    Forms\Components\DatePicker::make('hire_date')
+                    DatePicker::make('hire_date')
                         ->nullable(),
                 ]),
         ]);
@@ -65,30 +76,30 @@ class EmployeeResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('first_name')
+                TextColumn::make('first_name')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('last_name')
+                TextColumn::make('last_name')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('email')
+                TextColumn::make('email')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('organization.name')
+                TextColumn::make('organization.name')
                     ->label('Organization')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('department.name')
+                TextColumn::make('department.name')
                     ->label('Department')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('position'),
+                TextColumn::make('position'),
             ])
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -96,9 +107,9 @@ class EmployeeResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListEmployees::route('/'),
-            'create' => Pages\CreateEmployee::route('/create'),
-            'edit' => Pages\EditEmployee::route('/{record}/edit'),
+            'index' => ListEmployees::route('/'),
+            'create' => CreateEmployee::route('/create'),
+            'edit' => EditEmployee::route('/{record}/edit'),
         ];
     }
 }

@@ -2,31 +2,39 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\MeetingResource\Pages;
+use App\Filament\Resources\MeetingResource\Pages\CreateMeeting;
+use App\Filament\Resources\MeetingResource\Pages\EditMeeting;
+use App\Filament\Resources\MeetingResource\Pages\ListMeetings;
 use App\Models\Meeting;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 class MeetingResource extends Resource
 {
     protected static ?string $model = Meeting::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-chat-bubble-left-right';
-    protected static ?string $navigationGroup = 'Sales & CRM';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-chat-bubble-left-right';
 
-    public static function form(Form $form): Form
+    protected static string|\UnitEnum|null $navigationGroup = 'Sales & CRM';
+
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\TextInput::make('subject')
+        return $schema->components([
+            TextInput::make('subject')
                 ->label('Meeting Subject')
                 ->required(),
-            Forms\Components\DateTimePicker::make('date_time')
+            DateTimePicker::make('date_time')
                 ->label('Date and Time')
                 ->required(),
-            Forms\Components\Textarea::make('participants')
+            Textarea::make('participants')
                 ->label('Participants')
                 ->nullable(),
         ]);
@@ -36,18 +44,18 @@ class MeetingResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('subject')->label('Meeting Subject'),
-                Tables\Columns\TextColumn::make('date_time')->label('Date and Time'),
+                TextColumn::make('subject')->label('Meeting Subject'),
+                TextColumn::make('date_time')->label('Date and Time'),
             ])
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -55,9 +63,9 @@ class MeetingResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListMeetings::route('/'),
-            'create' => Pages\CreateMeeting::route('/create'),
-            'edit' => Pages\EditMeeting::route('/{record}/edit'),
+            'index' => ListMeetings::route('/'),
+            'create' => CreateMeeting::route('/create'),
+            'edit' => EditMeeting::route('/{record}/edit'),
         ];
     }
 }

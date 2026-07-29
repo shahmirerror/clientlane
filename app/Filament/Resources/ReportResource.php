@@ -2,30 +2,34 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\ReportResource\Pages;
+use App\Filament\Resources\ReportResource\Pages\CreateReport;
+use App\Filament\Resources\ReportResource\Pages\EditReport;
+use App\Filament\Resources\ReportResource\Pages\ListReports;
 use App\Models\Report;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 class ReportResource extends Resource
 {
     protected static ?string $model = Report::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-presentation-chart-line';
-    protected static ?string $navigationGroup = 'Reports & Analytics';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-presentation-chart-line';
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Reports & Analytics';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\TextInput::make('title')
+        return $schema->components([
+            TextInput::make('title')
                 ->label('Report Title')
                 ->required(),
-            Forms\Components\Textarea::make('content')
-                ->label('Content')
+            Textarea::make('description')
+                ->label('Description')
                 ->nullable(),
         ]);
     }
@@ -34,20 +38,20 @@ class ReportResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('title')->label('Report Title'),
-                Tables\Columns\TextColumn::make('created_at')->label('Created At'),
+                TextColumn::make('title')->label('Report Title'),
+                TextColumn::make('created_at')->label('Created At'),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ]);
     }
 
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListReports::route('/'),
-            'create' => Pages\CreateReport::route('/create'),
-            'edit' => Pages\EditReport::route('/{record}/edit'),
+            'index' => ListReports::route('/'),
+            'create' => CreateReport::route('/create'),
+            'edit' => EditReport::route('/{record}/edit'),
         ];
     }
 }

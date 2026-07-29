@@ -15,6 +15,6 @@ class Organization extends Model
         'industry',
         'address',
         'phone',
-        'email'
+        'email',
     ];
 }

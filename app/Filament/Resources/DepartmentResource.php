@@ -2,39 +2,49 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\DepartmentResource\Pages;
+use App\Filament\Resources\DepartmentResource\Pages\CreateDepartment;
+use App\Filament\Resources\DepartmentResource\Pages\EditDepartment;
+use App\Filament\Resources\DepartmentResource\Pages\ListDepartments;
 use App\Models\Department;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 class DepartmentResource extends Resource
 {
     protected static ?string $model = Department::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-building-office';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-building-office';
+
     protected static ?string $navigationLabel = 'Departments';
-    protected static ?string $navigationGroup = 'Organization';
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Organization';
     // protected static ?int $navigationSort = 4;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Select::make('organization_id')
+        return $schema->components([
+            Select::make('organization_id')
                 ->relationship('organization', 'name')
                 ->label('Organization')
                 ->required()
                 ->searchable()
                 ->preload(),
-            Forms\Components\TextInput::make('name')
+            TextInput::make('name')
                 ->label('Department Name')
                 ->required(),
-            Forms\Components\Textarea::make('description')
+            Textarea::make('description')
                 ->label('Description')
                 ->nullable(),
-            Forms\Components\TextInput::make('head_of_department')
+            TextInput::make('head_of_department')
                 ->label('Head of Department')
                 ->nullable(),
         ]);
@@ -44,20 +54,20 @@ class DepartmentResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')->label('Department Name'),
-                Tables\Columns\TextColumn::make('organization.name')->label('Organization'),
-                Tables\Columns\TextColumn::make('head_of_department')->label('Head of Department'),
+                TextColumn::make('name')->label('Department Name'),
+                TextColumn::make('organization.name')->label('Organization'),
+                TextColumn::make('head_of_department')->label('Head of Department'),
             ])
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -65,9 +75,9 @@ class DepartmentResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListDepartments::route('/'),
-            'create' => Pages\CreateDepartment::route('/create'),
-            'edit' => Pages\EditDepartment::route('/{record}/edit'),
+            'index' => ListDepartments::route('/'),
+            'create' => CreateDepartment::route('/create'),
+            'edit' => EditDepartment::route('/{record}/edit'),
         ];
     }
 }

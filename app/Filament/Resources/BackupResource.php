@@ -2,30 +2,35 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\BackupResource\Pages;
+use App\Filament\Resources\BackupResource\Pages\CreateBackup;
+use App\Filament\Resources\BackupResource\Pages\EditBackup;
+use App\Filament\Resources\BackupResource\Pages\ListBackups;
 use App\Models\Backup;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 class BackupResource extends Resource
 {
     protected static ?string $model = Backup::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-server-stack';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-server-stack';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\TextInput::make('name')
+        return $schema->components([
+            TextInput::make('name')
                 ->label('Backup Name')
                 ->required(),
-            Forms\Components\Textarea::make('description')
+            Textarea::make('description')
                 ->label('Description')
                 ->nullable(),
-            Forms\Components\DateTimePicker::make('created_at')
+            DateTimePicker::make('created_at')
                 ->label('Created At')
                 ->required(),
         ]);
@@ -35,20 +40,20 @@ class BackupResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')->label('Backup Name'),
-                Tables\Columns\TextColumn::make('created_at')->label('Created At'),
+                TextColumn::make('name')->label('Backup Name'),
+                TextColumn::make('created_at')->label('Created At'),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ]);
     }
 
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListBackups::route('/'),
-            'create' => Pages\CreateBackup::route('/create'),
-            'edit' => Pages\EditBackup::route('/{record}/edit'),
+            'index' => ListBackups::route('/'),
+            'create' => CreateBackup::route('/create'),
+            'edit' => EditBackup::route('/{record}/edit'),
         ];
     }
 }

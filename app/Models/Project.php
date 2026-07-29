@@ -14,11 +14,14 @@ class Project extends Model
         'description',
         'start_date',
         'end_date',
-        'status'
+        'status',
     ];
 
-    protected $dates = [
-        'start_date',
-        'end_date'
-    ];
+    protected function casts(): array
+    {
+        return [
+            'start_date' => 'date',
+            'end_date' => 'date',
+        ];
+    }
 }

@@ -13,7 +13,7 @@ class Department extends Model
         'name',
         'organization_id',
         'description',
-        'head_of_department'
+        'head_of_department',
     ];
 
     public function organization()

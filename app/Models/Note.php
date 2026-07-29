@@ -13,7 +13,7 @@ class Note extends Model
         'contact_id',
         'deal_id',
         'content',
-        'created_at'
+        'created_at',
     ];
 
     public function contact()

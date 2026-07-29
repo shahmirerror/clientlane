@@ -11,8 +11,6 @@ class Report extends Model
 
     protected $fillable = [
         'title',
-        'content',
-        'created_at',
-        // Add other relevant fields
+        'description',
     ];
 }

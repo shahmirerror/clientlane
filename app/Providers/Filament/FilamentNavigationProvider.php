@@ -2,8 +2,6 @@
 
 namespace App\Providers\Filament;
 
-use Filament\Navigation\Navigation;
-
 class FilamentNavigationProvider
 {
     public function getNavigation(): array

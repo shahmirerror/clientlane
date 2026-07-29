@@ -2,42 +2,53 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\CalendarResource\Pages;
+use App\Filament\Resources\CalendarResource\Pages\CreateCalendar;
+use App\Filament\Resources\CalendarResource\Pages\EditCalendar;
+use App\Filament\Resources\CalendarResource\Pages\ListCalendars;
 use App\Models\Calendar;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\ColorPicker;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Filament\Infolists\Components\TextEntry;
-use Filament\Infolists\Infolist;
 
 class CalendarResource extends Resource
 {
     protected static ?string $model = Calendar::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-calendar';
-    protected static ?string $navigationGroup = 'Tasks & Workflow';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-calendar';
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Tasks & Workflow';
+
     protected static ?string $navigationLabel = 'Calendar';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\TextInput::make('title')
+        return $schema->components([
+            TextInput::make('title')
                 ->label('Title')
                 ->required(),
-            Forms\Components\DateTimePicker::make('start')
+            DateTimePicker::make('start')
                 ->label('Start Time')
                 ->required(),
-            Forms\Components\DateTimePicker::make('end')
+            DateTimePicker::make('end')
                 ->label('End Time')
                 ->nullable(),
-            Forms\Components\Textarea::make('description')
+            Textarea::make('description')
                 ->label('Description')
                 ->nullable(),
-            Forms\Components\ColorPicker::make('color')
+            ColorPicker::make('color')
                 ->label('Event Color'),
-            Forms\Components\Toggle::make('all_day')
+            Toggle::make('all_day')
                 ->label('All Day Event')
                 ->default(false),
         ]);
@@ -47,34 +58,33 @@ class CalendarResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('title')->label('Title'),
-                Tables\Columns\TextColumn::make('start')->label('Start Time'),
-                Tables\Columns\TextColumn::make('end')->label('End Time'),
-                Tables\Columns\IconColumn::make('all_day')
+                TextColumn::make('title')->label('Title'),
+                TextColumn::make('start')->label('Start Time'),
+                TextColumn::make('end')->label('End Time'),
+                IconColumn::make('all_day')
                     ->boolean()
                     ->label('All Day'),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
 
-// No changes needed, but ensure the getPages() method is correct
+    // No changes needed, but ensure the getPages() method is correct
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListCalendars::route('/'),
-            'create' => Pages\CreateCalendar::route('/create'),
-            'edit' => Pages\EditCalendar::route('/{record}/edit'),
+            'index' => ListCalendars::route('/'),
+            'create' => CreateCalendar::route('/create'),
+            'edit' => EditCalendar::route('/{record}/edit'),
         ];
     }
-
 
     // New method to render FullCalendar
     public static function renderFullCalendar()

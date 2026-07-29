@@ -2,28 +2,27 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Pages\ListActivityReports;
-use App\Filament\Resources\ActivityReportResource\Pages; // Correct import for activity report pages
+use App\Filament\Resources\ActivityReportResource\Pages;
 use App\Filament\Resources\ActivityReportResource\Pages\CreateActivityReport;
-
 use App\Filament\Resources\ActivityReportResource\Pages\EditActivityReport;
-use App\Models\ActivityReport; // Assuming an ActivityReport model exists
-use Filament\Forms;
-use Filament\Forms\Form;
-use Filament\Resources\Resource;
-use Filament\Tables;
+use App\Filament\Resources\ActivityReportResource\Pages\ListActivityReports; // Correct import for activity report pages
+use App\Models\ActivityReport;
+use Filament\Actions\EditAction;
+use Filament\Resources\Resource; // Assuming an ActivityReport model exists
+use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 
 class ActivityReportResource extends Resource
 {
     protected static ?string $model = ActivityReport::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-clock';
-    protected static ?string $navigationGroup = 'Reports & Analytics';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-clock';
 
-    public static function form(Form $form): Form
+    protected static string|\UnitEnum|null $navigationGroup = 'Reports & Analytics';
+
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
+        return $schema->components([
             // Define the form fields for the Activity Report
         ]);
     }
@@ -34,8 +33,8 @@ class ActivityReportResource extends Resource
             ->columns([
                 // Define the columns for the Activity Report table
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ]);
     }
 

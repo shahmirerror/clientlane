@@ -2,24 +2,26 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\ContactReportResource\Pages;
-use App\Models\ContactReport; // Assuming a ContactReport model exists
-use Filament\Forms;
-use Filament\Forms\Form;
-use Filament\Resources\Resource;
-use Filament\Tables;
+use App\Filament\Resources\ContactReportResource\Pages\CreateContactReport;
+use App\Filament\Resources\ContactReportResource\Pages\EditContactReport;
+use App\Filament\Resources\ContactReportResource\Pages\ListContactReports;
+use App\Models\ContactReport;
+use Filament\Actions\EditAction;
+use Filament\Resources\Resource; // Assuming a ContactReport model exists
+use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 
 class ContactReportResource extends Resource
 {
     protected static ?string $model = ContactReport::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-user';
-    protected static ?string $navigationGroup = 'Reports & Analytics';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user';
 
-    public static function form(Form $form): Form
+    protected static string|\UnitEnum|null $navigationGroup = 'Reports & Analytics';
+
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
+        return $schema->components([
             // Define the form fields for the Contact Report
         ]);
     }
@@ -30,17 +32,17 @@ class ContactReportResource extends Resource
             ->columns([
                 // Define the columns for the Contact Report table
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ]);
     }
 
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListContactReports::route('/'),
-            'create' => Pages\CreateContactReport::route('/create'),
-            'edit' => Pages\EditContactReport::route('/{record}/edit'),
+            'index' => ListContactReports::route('/'),
+            'create' => CreateContactReport::route('/create'),
+            'edit' => EditContactReport::route('/{record}/edit'),
         ];
     }
 }

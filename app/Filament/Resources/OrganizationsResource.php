@@ -2,42 +2,50 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\OrganizationsResource\Pages;
+use App\Filament\Resources\OrganizationsResource\Pages\CreateOrganization;
+use App\Filament\Resources\OrganizationsResource\Pages\EditOrganization;
+use App\Filament\Resources\OrganizationsResource\Pages\ListOrganizations;
 use App\Models\Organization;
-use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 class OrganizationsResource extends Resource
 {
     protected static ?string $model = Organization::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-building-office-2';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-building-office-2';
+
     protected static ?string $navigationLabel = 'Organizations';
-    protected static ?string $navigationGroup = 'Organization';
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Organization';
     // protected static ?int $navigationSort = 4;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\TextInput::make('name')
+        return $schema->components([
+            TextInput::make('name')
                 ->label('Organization Name')
                 ->required(),
-            Forms\Components\Textarea::make('description')
+            Textarea::make('description')
                 ->label('Description')
                 ->nullable(),
-            Forms\Components\TextInput::make('industry')
+            TextInput::make('industry')
                 ->label('Industry')
                 ->nullable(),
-            Forms\Components\TextInput::make('address')
+            TextInput::make('address')
                 ->label('Address')
                 ->nullable(),
-            Forms\Components\TextInput::make('phone')
+            TextInput::make('phone')
                 ->label('Phone')
                 ->nullable(),
-            Forms\Components\TextInput::make('email')
+            TextInput::make('email')
                 ->label('Email')
                 ->email()
                 ->nullable(),
@@ -48,19 +56,19 @@ class OrganizationsResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')->label('Organization Name'),
-                Tables\Columns\TextColumn::make('industry')->label('Industry'),
-                Tables\Columns\TextColumn::make('phone')->label('Phone'),
+                TextColumn::make('name')->label('Organization Name'),
+                TextColumn::make('industry')->label('Industry'),
+                TextColumn::make('phone')->label('Phone'),
             ])
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -68,9 +76,9 @@ class OrganizationsResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListOrganizations::route('/'),
-            'create' => Pages\CreateOrganization::route('/create'),
-            'edit' => Pages\EditOrganization::route('/{record}/edit'),
+            'index' => ListOrganizations::route('/'),
+            'create' => CreateOrganization::route('/create'),
+            'edit' => EditOrganization::route('/{record}/edit'),
         ];
     }
 }

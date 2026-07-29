@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\MilestoneResource\Pages;
 
 use App\Filament\Resources\MilestoneResource;
-use Filament\Actions;
+use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
 class ListMilestones extends ListRecords
@@ -13,7 +13,7 @@ class ListMilestones extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            CreateAction::make(),
         ];
     }
 }

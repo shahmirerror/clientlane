@@ -10,5 +10,6 @@ class FormField extends Model
     use HasFactory;
 
     protected $fillable = ['type', 'name', 'config'];
+
     protected $casts = ['config' => 'json'];
 }

@@ -4,31 +4,40 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Contact extends Model
 {
     use HasFactory;
 
     protected $fillable = [
-        'name',
+        'first_name',
+        'last_name',
         'email',
         'phone',
-        'company_id'
+        'address',
+        'company_id',
     ];
 
     protected $appends = ['name'];
 
-    public function getNameAttribute()
+    public function getNameAttribute(): string
     {
-        return $this->first_name . ' ' . $this->last_name;
+        return trim("{$this->first_name} {$this->last_name}");
     }
 
-    public function activities()
+    public function activities(): HasMany
     {
         return $this->hasMany(Activity::class);
     }
 
-    public function company()
+    public function calls(): HasMany
+    {
+        return $this->hasMany(Call::class);
+    }
+
+    public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
     }

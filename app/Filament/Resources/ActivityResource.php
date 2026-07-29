@@ -2,42 +2,48 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\ActivityResource\Pages;
-use App\Filament\Resources\ActivityResource\RelationManagers;
+use App\Filament\Resources\ActivityResource\Pages\CreateActivity;
+use App\Filament\Resources\ActivityResource\Pages\EditActivity;
+use App\Filament\Resources\ActivityResource\Pages\ListActivities;
 use App\Models\Activity;
-use Filament\Forms;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Form;
+use Filament\Forms\Components\Textarea;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class ActivityResource extends Resource
 {
     protected static ?string $model = Activity::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-rectangle-stack';
 
     protected static ?string $navigationLabel = 'Activities';
-    protected static ?string $navigationGroup = 'Tasks & Workflow';
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Tasks & Workflow';
+
     protected static ?int $navigationSort = 1;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Select::make('contact_id')
                     ->relationship(
                         name: 'contact',
                         modifyQueryUsing: fn (Builder $query) => $query->select(['id', 'first_name', 'last_name'])->orderBy('first_name'),
-                        titleAttribute: fn ($record) => trim($record?->first_name . ' ' . $record?->last_name)
                     )
+                    ->getOptionLabelFromRecordUsing(fn ($record): string => $record->name)
                     ->searchable(['first_name', 'last_name'])
                     ->preload()
                     ->nullable(),
-                
+
                 Select::make('deal_id')
                     ->relationship(
                         name: 'deal',
@@ -47,7 +53,7 @@ class ActivityResource extends Resource
                     ->searchable()
                     ->preload()
                     ->nullable(),
-    
+
                 Select::make('type')
                     ->options([
                         'task' => 'Task',
@@ -55,32 +61,32 @@ class ActivityResource extends Resource
                         'event' => 'Event',
                     ])
                     ->required(),
-    
-                Forms\Components\Textarea::make('description')
+
+                Textarea::make('description')
                     ->nullable(),
-    
-                Forms\Components\DateTimePicker::make('scheduled_at')
+
+                DateTimePicker::make('scheduled_at')
                     ->nullable(),
             ]);
     }
-    
+
     public static function table(Table $table): Table
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('contact_id')->label('Contact ID'),
-                Tables\Columns\TextColumn::make('type')->label('Type'),
-                Tables\Columns\TextColumn::make('scheduled_at')->label('Scheduled At'),
+                TextColumn::make('contact_id')->label('Contact ID'),
+                TextColumn::make('type')->label('Type'),
+                TextColumn::make('scheduled_at')->label('Scheduled At'),
             ])
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -95,9 +101,9 @@ class ActivityResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListActivities::route('/'),
-            'create' => Pages\CreateActivity::route('/create'),
-            'edit' => Pages\EditActivity::route('/{record}/edit'),
+            'index' => ListActivities::route('/'),
+            'create' => CreateActivity::route('/create'),
+            'edit' => EditActivity::route('/{record}/edit'),
         ];
     }
 }

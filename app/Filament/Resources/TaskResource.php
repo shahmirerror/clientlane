@@ -2,39 +2,45 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\TaskResource\Pages;
-use App\Filament\Resources\TaskResource\RelationManagers;
+use App\Filament\Resources\TaskResource\Pages\CreateTask;
+use App\Filament\Resources\TaskResource\Pages\EditTask;
+use App\Filament\Resources\TaskResource\Pages\ListTasks;
 use App\Models\Task;
-use Filament\Forms;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Form;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Xentixar\WorkflowManager\Forms\Components\StateSelect;
 
 class TaskResource extends Resource
 {
     protected static ?string $model = Task::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-clipboard-document-check';
-    protected static ?string $navigationGroup = 'Tasks & Workflow';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-check';
 
-    public static function form(Form $form): Form
+    protected static string|\UnitEnum|null $navigationGroup = 'Tasks & Workflow';
+
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Select::make('contact_id')
                     ->relationship(
                         name: 'contact',
                         modifyQueryUsing: fn (Builder $query) => $query->select(['id', 'first_name', 'last_name'])->orderBy('first_name'),
-                        titleAttribute: fn ($record) => trim($record?->first_name . ' ' . $record?->last_name)
                     )
+                    ->getOptionLabelFromRecordUsing(fn ($record): string => $record->name)
                     ->searchable(['first_name', 'last_name'])
                     ->preload()
                     ->required(),
-    
+
                 Select::make('deal_id')
                     ->relationship(
                         name: 'deal',
@@ -44,24 +50,22 @@ class TaskResource extends Resource
                     ->searchable()
                     ->preload()
                     ->nullable(),
-    
-                Forms\Components\TextInput::make('title')
+
+                TextInput::make('title')
                     ->required()
                     ->maxLength(255),
-    
-                Forms\Components\Textarea::make('description')
+
+                Textarea::make('description')
                     ->nullable()
                     ->columnSpanFull(),
-    
-                Forms\Components\Select::make('status')
-                    ->options([
-                        'pending' => 'Pending',
-                        'completed' => 'Completed'
-                    ])
+
+                StateSelect::make('status')
+                    ->setWorkflowForModel(Task::class)
+                    ->setRole('admin')
                     ->required()
                     ->default('pending'),
-    
-                Forms\Components\DateTimePicker::make('due_date')
+
+                DateTimePicker::make('due_date')
                     ->nullable(),
             ]);
     }
@@ -75,12 +79,12 @@ class TaskResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -95,9 +99,9 @@ class TaskResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListTasks::route('/'),
-            'create' => Pages\CreateTask::route('/create'),
-            'edit' => Pages\EditTask::route('/{record}/edit'),
+            'index' => ListTasks::route('/'),
+            'create' => CreateTask::route('/create'),
+            'edit' => EditTask::route('/{record}/edit'),
         ];
     }
 }
