@@ -20,6 +20,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 class ActivityResource extends Resource
 {
+    use Concerns\HasResourcePermissions;
+
     protected static ?string $model = Activity::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-rectangle-stack';

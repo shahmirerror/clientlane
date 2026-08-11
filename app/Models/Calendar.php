@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Calendar extends Model
 {
+    use Concerns\HasRecordLifecycle;
+
     protected $fillable = [
         'title',
         'start',

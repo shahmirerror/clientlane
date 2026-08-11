@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Spatie\Permission\Models\Role;
 
 /**
  * @extends Factory<User>
@@ -46,8 +47,10 @@ class UserFactory extends Factory
 
     public function admin(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'is_admin' => true,
-        ]);
+        return $this
+            ->state(fn (array $attributes) => ['is_admin' => true])
+            ->afterCreating(function (User $user): void {
+                $user->assignRole(Role::findOrCreate('super-admin', 'web'));
+            });
     }
 }

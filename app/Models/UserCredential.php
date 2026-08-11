@@ -16,9 +16,12 @@ class UserCredential extends Model
         'config',
     ];
 
-    protected $casts = [
-        'config' => 'json',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'config' => 'encrypted:array',
+        ];
+    }
 
     public function user()
     {

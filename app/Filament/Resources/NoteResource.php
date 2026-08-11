@@ -13,11 +13,14 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
 class NoteResource extends Resource
 {
+    use Concerns\HasResourcePermissions;
+
     protected static ?string $model = Note::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-light-bulb';
@@ -58,7 +61,10 @@ class NoteResource extends Resource
     {
         return $table
             ->columns([
-                //
+                TextColumn::make('contact.name')->label('Contact')->searchable(['first_name', 'last_name']),
+                TextColumn::make('deal.title')->label('Deal')->searchable(),
+                TextColumn::make('content')->limit(80)->wrap(),
+                TextColumn::make('created_at')->dateTime()->sortable(),
             ])
             ->filters([
                 //

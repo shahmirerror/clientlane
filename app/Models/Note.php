@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Note extends Model
 {
-    use HasFactory;
+    use Concerns\HasRecordLifecycle, HasFactory;
 
     protected $fillable = [
         'contact_id',

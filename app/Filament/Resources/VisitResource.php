@@ -8,6 +8,7 @@ use App\Filament\Resources\VisitResource\Pages\ListVisits;
 use App\Models\Visit;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
@@ -17,6 +18,8 @@ use Filament\Tables\Table;
 
 class VisitResource extends Resource
 {
+    use Concerns\HasResourcePermissions;
+
     protected static ?string $model = Visit::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-eye';
@@ -26,6 +29,8 @@ class VisitResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
+            Select::make('contact_id')->relationship('contact', 'email')->searchable()->preload(),
+            Select::make('assigned_to')->relationship('assignee', 'email')->searchable()->preload(),
             TextInput::make('location')
                 ->label('Location')
                 ->required(),
@@ -43,6 +48,8 @@ class VisitResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('location')->label('Location'),
+                TextColumn::make('contact.name')->label('Contact'),
+                TextColumn::make('assignee.name')->label('Assigned to'),
                 TextColumn::make('date_time')->label('Date and Time'),
             ])
             ->recordActions([

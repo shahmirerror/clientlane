@@ -10,7 +10,7 @@ return [
 
     // The CRM currently protects workflow management through panel authentication.
     // Enable the package policy after assigning the configured permissions.
-    'enable_policy' => false,
+    'enable_policy' => true,
 
     'navigation' => [
         'label' => 'Task Workflows',

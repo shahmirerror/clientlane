@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Project extends Model
 {
-    use HasFactory;
+    use Concerns\HasRecordLifecycle, HasFactory;
 
     protected $fillable = [
         'name',
@@ -23,5 +23,15 @@ class Project extends Model
             'start_date' => 'date',
             'end_date' => 'date',
         ];
+    }
+
+    public function tasks()
+    {
+        return $this->hasMany(Task::class);
+    }
+
+    public function milestones()
+    {
+        return $this->hasMany(Milestone::class);
     }
 }

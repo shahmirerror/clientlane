@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Inbox extends Model
 {
-    use HasFactory;
+    use Concerns\HasRecordLifecycle, HasFactory;
 
     protected $fillable = [
         'subject',

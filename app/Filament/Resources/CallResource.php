@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 class CallResource extends Resource
 {
+    use Concerns\HasResourcePermissions;
+
     protected static ?string $model = Call::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-phone';

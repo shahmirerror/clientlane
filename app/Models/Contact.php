@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Contact extends Model
 {
-    use HasFactory;
+    use Concerns\HasRecordLifecycle, HasFactory;
 
     protected $fillable = [
         'first_name',

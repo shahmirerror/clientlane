@@ -3,18 +3,21 @@
 namespace App\Filament\Pages;
 
 use App\Models\User;
-use Filament\Actions\Action;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class Profile extends Page
 {
@@ -32,7 +35,7 @@ class Profile extends Page
 
     public $email;
 
-    public $credentials;
+    public array $credentials = [];
 
     public function mount(): void
     {
@@ -41,7 +44,15 @@ class Profile extends Page
         $this->first_name = $user->first_name;
         $this->last_name = $user->last_name;
         $this->email = $user->email;
-        $this->credentials = $user->credentials;
+        $this->credentials = $user->credentials
+            ->map(fn ($credential): array => [
+                'id' => $credential->id,
+                'name' => $credential->name,
+                'auth_type' => $credential->auth_type,
+                ...($credential->config ?? []),
+            ])
+            ->values()
+            ->all();
     }
 
     public function form(Schema $schema): Schema
@@ -55,14 +66,18 @@ class Profile extends Page
                                 ->schema([
                                     TextInput::make('first_name')
                                         ->label('First Name')
-                                        ->required(),
+                                        ->required()
+                                        ->maxLength(255),
                                     TextInput::make('last_name')
                                         ->label('Last Name')
-                                        ->required(),
+                                        ->required()
+                                        ->maxLength(255),
                                     TextInput::make('email')
                                         ->label('Email')
                                         ->email()
-                                        ->required(),
+                                        ->required()
+                                        ->maxLength(255)
+                                        ->rules(fn (): array => [Rule::unique('users', 'email')->ignore(auth()->id())]),
                                 ]),
                         ]),
 
@@ -108,6 +123,7 @@ class Profile extends Page
                                                     TextInput::make('password')
                                                         ->label('Password')
                                                         ->password()
+                                                        ->revealable()
                                                         ->required(),
                                                 ],
 
@@ -137,6 +153,8 @@ class Profile extends Page
                                                         ->required(),
                                                     TextInput::make('secret')
                                                         ->label('Secret')
+                                                        ->password()
+                                                        ->revealable()
                                                         ->required(),
                                                     Checkbox::make('secret_base64_encoded')
                                                         ->label('Secret Base64 Encoded'),
@@ -158,6 +176,7 @@ class Profile extends Page
                                                     TextInput::make('password')
                                                         ->label('Password')
                                                         ->password()
+                                                        ->revealable()
                                                         ->required(),
                                                     TextInput::make('realm')
                                                         ->label('Realm'),
@@ -202,11 +221,17 @@ class Profile extends Page
                                                         ->required(),
                                                     TextInput::make('consumer_secret')
                                                         ->label('Consumer Secret')
+                                                        ->password()
+                                                        ->revealable()
                                                         ->required(),
                                                     TextInput::make('access_token')
-                                                        ->label('Access Token'),
+                                                        ->label('Access Token')
+                                                        ->password()
+                                                        ->revealable(),
                                                     TextInput::make('token_secret')
-                                                        ->label('Token Secret'),
+                                                        ->label('Token Secret')
+                                                        ->password()
+                                                        ->revealable(),
                                                     TextInput::make('callback_url')
                                                         ->label('Callback URL')
                                                         ->url(),
@@ -230,6 +255,8 @@ class Profile extends Page
                                                         ->required(),
                                                     TextInput::make('hawk_auth_key')
                                                         ->label('Hawk Auth Key')
+                                                        ->password()
+                                                        ->revealable()
                                                         ->required(),
                                                     Select::make('algorithm')
                                                         ->label('Algorithm')
@@ -257,9 +284,13 @@ class Profile extends Page
                                                 'aws' => [
                                                     TextInput::make('access_key')
                                                         ->label('Access Key')
+                                                        ->password()
+                                                        ->revealable()
                                                         ->required(),
                                                     TextInput::make('secret_key')
                                                         ->label('Secret Key')
+                                                        ->password()
+                                                        ->revealable()
                                                         ->required(),
                                                     TextInput::make('region')
                                                         ->label('AWS Region')
@@ -268,7 +299,9 @@ class Profile extends Page
                                                         ->label('Service Name')
                                                         ->required(),
                                                     TextInput::make('session_token')
-                                                        ->label('Session Token'),
+                                                        ->label('Session Token')
+                                                        ->password()
+                                                        ->revealable(),
                                                 ],
 
                                                 'ntlm' => [
@@ -278,6 +311,7 @@ class Profile extends Page
                                                     TextInput::make('password')
                                                         ->label('Password')
                                                         ->password()
+                                                        ->revealable()
                                                         ->required(),
                                                     TextInput::make('domain')
                                                         ->label('Domain'),
@@ -291,6 +325,8 @@ class Profile extends Page
                                                         ->required(),
                                                     TextInput::make('value')
                                                         ->label('Value')
+                                                        ->password()
+                                                        ->revealable()
                                                         ->required(),
                                                     Select::make('add_to')
                                                         ->label('Add To')
@@ -304,12 +340,18 @@ class Profile extends Page
                                                 'akamai' => [
                                                     TextInput::make('access_token')
                                                         ->label('Access Token')
+                                                        ->password()
+                                                        ->revealable()
                                                         ->required(),
                                                     TextInput::make('client_token')
                                                         ->label('Client Token')
+                                                        ->password()
+                                                        ->revealable()
                                                         ->required(),
                                                     TextInput::make('client_secret')
                                                         ->label('Client Secret')
+                                                        ->password()
+                                                        ->revealable()
                                                         ->required(),
                                                     TextInput::make('nonce')
                                                         ->label('Nonce'),
@@ -363,40 +405,50 @@ class Profile extends Page
         ]);
     }
 
-    protected function getActions(): array
-    {
-        return [
-            Action::make('save')
-                ->label('Save Profile')
-                ->action('save'),
-        ];
-    }
-
-    public function save()
+    public function save(): void
     {
         $data = $this->form->getState();
 
         /** @var User $user */
         $user = auth()->user();
-        $user->update([
+        $credentials = array_values($data['credentials'] ?? []);
 
-            'first_name' => $data['first_name'],
-            'last_name' => $data['last_name'],
-            'email' => $data['email'],
-        ]);
+        DB::transaction(function () use ($user, $data, $credentials): void {
+            $user->update([
+                'first_name' => $data['first_name'],
+                'last_name' => $data['last_name'],
+                'email' => $data['email'],
+            ]);
 
-        foreach ($data['credentials'] as $credential) {
-            $user->credentials()->updateOrCreate(
+            $retainedIds = collect($credentials)->pluck('id')->filter()->map(fn ($id): int => (int) $id);
+            $deletionQuery = $user->credentials();
 
-                ['id' => $credential['id'] ?? null],
-                [
+            if ($retainedIds->isNotEmpty()) {
+                $deletionQuery->whereNotIn('id', $retainedIds);
+            }
+
+            $deletionQuery->delete();
+
+            foreach ($credentials as $credential) {
+                $attributes = [
                     'name' => $credential['name'],
                     'auth_type' => $credential['auth_type'],
-                    'config' => array_diff_key($credential, ['id' => '', 'name' => '', 'auth_type' => '']),
-                ]
-            );
-        }
+                    'config' => Arr::except($credential, ['id', 'name', 'auth_type']),
+                ];
 
-        $this->notify('success', 'Profile updated successfully');
+                if (filled($credential['id'] ?? null)) {
+                    $user->credentials()->whereKey($credential['id'])->firstOrFail()->update($attributes);
+                } else {
+                    $user->credentials()->create($attributes);
+                }
+            }
+        });
+
+        $this->mount();
+
+        Notification::make()
+            ->success()
+            ->title('Profile updated successfully')
+            ->send();
     }
 }

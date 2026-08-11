@@ -19,6 +19,8 @@ use Filament\Tables\Table;
 
 class ContactResource extends Resource
 {
+    use Concerns\HasResourcePermissions;
+
     protected static ?string $model = Contact::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user-circle';
@@ -36,7 +38,7 @@ class ContactResource extends Resource
                 TextInput::make('email')
                     ->required()
                     ->email()
-                    ->unique(Contact::class, 'email'),
+                    ->unique(Contact::class, 'email', ignoreRecord: true),
                 TextInput::make('phone')
                     ->nullable(),
                 Textarea::make('address')

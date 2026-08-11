@@ -6,10 +6,9 @@ use Tests\TestCase;
 
 class HomePageTest extends TestCase
 {
-    public function test_home_page_is_available(): void
+    public function test_home_page_redirects_to_the_crm(): void
     {
         $this->get('/')
-            ->assertOk()
-            ->assertViewIs('welcome');
+            ->assertRedirect('/admin');
     }
 }

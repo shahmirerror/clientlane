@@ -23,6 +23,8 @@ use Filament\Tables\Table;
 
 class CalendarResource extends Resource
 {
+    use Concerns\HasResourcePermissions;
+
     protected static ?string $model = Calendar::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-calendar';
@@ -42,6 +44,7 @@ class CalendarResource extends Resource
                 ->required(),
             DateTimePicker::make('end')
                 ->label('End Time')
+                ->afterOrEqual('start')
                 ->nullable(),
             Textarea::make('description')
                 ->label('Description')
@@ -59,8 +62,8 @@ class CalendarResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('title')->label('Title'),
-                TextColumn::make('start')->label('Start Time'),
-                TextColumn::make('end')->label('End Time'),
+                TextColumn::make('start')->label('Start Time')->dateTime()->sortable(),
+                TextColumn::make('end')->label('End Time')->dateTime()->sortable(),
                 IconColumn::make('all_day')
                     ->boolean()
                     ->label('All Day'),
@@ -76,7 +79,6 @@ class CalendarResource extends Resource
             ]);
     }
 
-    // No changes needed, but ensure the getPages() method is correct
     public static function getPages(): array
     {
         return [
@@ -84,19 +86,5 @@ class CalendarResource extends Resource
             'create' => CreateCalendar::route('/create'),
             'edit' => EditCalendar::route('/{record}/edit'),
         ];
-    }
-
-    // New method to render FullCalendar
-    public static function renderFullCalendar()
-    {
-        return Calendar::all()->map(function ($event) {
-            return [
-                'title' => $event->title,
-                'start' => $event->start->toIso8601String(),
-                'end' => $event->end ? $event->end->toIso8601String() : null,
-                'allDay' => $event->all_day,
-                'color' => $event->color ?? '#3788d8',
-            ];
-        });
     }
 }

@@ -15,12 +15,15 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Xentixar\WorkflowManager\Forms\Components\StateSelect;
 
 class TaskResource extends Resource
 {
+    use Concerns\HasResourcePermissions;
+
     protected static ?string $model = Task::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-check';
@@ -51,6 +54,11 @@ class TaskResource extends Resource
                     ->preload()
                     ->nullable(),
 
+                Select::make('project_id')
+                    ->relationship('project', 'name')
+                    ->searchable()
+                    ->preload(),
+
                 TextInput::make('title')
                     ->required()
                     ->maxLength(255),
@@ -74,7 +82,12 @@ class TaskResource extends Resource
     {
         return $table
             ->columns([
-                //
+                TextColumn::make('title')->searchable()->sortable(),
+                TextColumn::make('contact.name')->label('Contact')->searchable(['first_name', 'last_name']),
+                TextColumn::make('deal.title')->label('Deal')->searchable(),
+                TextColumn::make('project.name')->label('Project')->searchable(),
+                TextColumn::make('status')->badge()->formatStateUsing(fn ($state): string => $state->getLabel())->sortable(),
+                TextColumn::make('due_date')->dateTime()->sortable(),
             ])
             ->filters([
                 //

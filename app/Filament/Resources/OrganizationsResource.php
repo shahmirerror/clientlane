@@ -18,6 +18,8 @@ use Filament\Tables\Table;
 
 class OrganizationsResource extends Resource
 {
+    use Concerns\HasResourcePermissions;
+
     protected static ?string $model = Organization::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-building-office-2';

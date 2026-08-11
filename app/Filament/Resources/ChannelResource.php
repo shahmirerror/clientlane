@@ -19,6 +19,8 @@ use Filament\Tables\Table;
 
 class ChannelResource extends Resource
 {
+    use Concerns\HasResourcePermissions;
+
     protected static ?string $model = Channel::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-share';

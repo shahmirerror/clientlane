@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class ApiDocumentation extends Model
 {
-    use HasFactory;
+    use Concerns\HasRecordLifecycle, HasFactory;
 
     protected $fillable = [
         'title',

@@ -6,6 +6,7 @@ use App\Filament\Resources\FormResource\Pages\CreateForm;
 use App\Filament\Resources\FormResource\Pages\EditForm;
 use App\Filament\Resources\FormResource\Pages\ListForms;
 use App\Models\Form;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -22,6 +23,8 @@ use Filament\Tables\Table;
 
 class FormResource extends Resource
 {
+    use Concerns\HasResourcePermissions;
+
     protected static ?string $model = Form::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-c-table-cells';
@@ -34,70 +37,70 @@ class FormResource extends Resource
             ->components([
                 TextInput::make('name')
                     ->required()
-                    ->unique(Form::class, 'name'),
+                    ->unique(Form::class, 'name', ignoreRecord: true),
 
                 Builder::make('fields')
                     ->blocks([
                         Block::make('text')
                             ->schema([
-                                TextInput::make('label')->required(),
+                                ...self::commonFieldComponents(),
                                 TextInput::make('maxLength')->numeric(),
                                 TextInput::make('placeholder'),
                             ]),
 
                         Block::make('number')
                             ->schema([
-                                TextInput::make('label')->required(),
+                                ...self::commonFieldComponents(),
                                 TextInput::make('minValue')->numeric(),
                                 TextInput::make('maxValue')->numeric(),
                             ]),
 
                         Block::make('select')
                             ->schema([
-                                TextInput::make('label')->required(),
+                                ...self::commonFieldComponents(),
                                 KeyValue::make('options')->required(),
                                 Toggle::make('multiple'),
                             ]),
 
                         Block::make('checkbox')
                             ->schema([
-                                TextInput::make('label')->required(),
+                                ...self::commonFieldComponents(),
                             ]),
 
                         Block::make('radio')
                             ->schema([
-                                TextInput::make('label')->required(),
+                                ...self::commonFieldComponents(),
                                 KeyValue::make('options')->required(),
                             ]),
 
                         Block::make('textarea')
                             ->schema([
-                                TextInput::make('label')->required(),
+                                ...self::commonFieldComponents(),
                                 TextInput::make('rows')->numeric(),
                             ]),
 
                         Block::make('datetime')
                             ->schema([
-                                TextInput::make('label')->required(),
+                                ...self::commonFieldComponents(),
                                 Toggle::make('enableTime'),
                             ]),
 
                         Block::make('file')
                             ->schema([
-                                TextInput::make('label')->required(),
+                                ...self::commonFieldComponents(),
                                 TextInput::make('maxSize')->numeric(),
                                 TagsInput::make('acceptedFileTypes'),
                             ]),
 
                         Block::make('richtext')
                             ->schema([
-                                TextInput::make('label')->required(),
+                                ...self::commonFieldComponents(),
                                 Toggle::make('enableToolbar'),
                             ]),
 
                         Block::make('markdown')
                             ->schema([
-                                TextInput::make('label')->required(),
+                                ...self::commonFieldComponents(),
                             ]),
                     ])
                     ->reorderable()
@@ -106,15 +109,32 @@ class FormResource extends Resource
             ]);
     }
 
+    private static function commonFieldComponents(): array
+    {
+        return [
+            TextInput::make('label')->required()->maxLength(255),
+            TextInput::make('name')
+                ->helperText('Optional stable key used in exports and integrations.')
+                ->alphaDash()
+                ->maxLength(64),
+            Toggle::make('required'),
+        ];
+    }
+
     public static function table(Table $table): Table
     {
         return $table
             ->columns([
                 TextColumn::make('name'),
                 TextColumn::make('created_at')->dateTime(),
+                TextColumn::make('submissions_count')->counts('submissions')->label('Responses'),
             ])
             ->filters([])
             ->recordActions([
+                Action::make('open')
+                    ->icon('heroicon-o-arrow-top-right-on-square')
+                    ->url(fn (Form $record): string => route('forms.show', $record))
+                    ->openUrlInNewTab(),
                 EditAction::make(),
             ])
             ->toolbarActions([

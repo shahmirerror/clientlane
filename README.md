@@ -1,46 +1,76 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Clientlane
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel 13 CRM with a Filament 4 administration panel, role-based access control, workflow-managed tasks, audited soft deletion, encrypted integration credentials, REST APIs, public forms, queued email, reporting, and encrypted CRM backups.
 
-## About Laravel
+## Requirements
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.3+
+- Composer 2
+- Node.js and npm
+- MySQL, PostgreSQL, or SQLite
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Local setup
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+```bash
+rtk composer install
+rtk npm install
+rtk cp .env.example .env
+rtk php artisan key:generate
+rtk php artisan migrate
+rtk php artisan app:create-admin \
+  --email=admin@example.com \
+  --first-name=CRM \
+  --last-name=Admin
+rtk npm run build
+rtk php artisan serve
+```
 
-## Learning Laravel
+The admin command prompts for a password when `--password` is omitted. It creates the first verified administrator and synchronizes the `super-admin` role and all CRM permissions. No default account or password is seeded.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Open `/admin` to sign in. Run `rtk php artisan queue:work` in a separate process when `QUEUE_CONNECTION` is not `sync`; production should use a durable queue such as database, Redis, or SQS.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Main flows
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- Manage companies, contacts, leads, deals, activities, calls, meetings, visits, projects, milestones, tasks, products, campaigns, and contact lists.
+- Convert qualified leads atomically into contact, company, and optional deal records.
+- Build public forms and collect validated responses at `/forms/{form}`.
+- Compose CRM email and dispatch delivery through the queue.
+- Generate sales, financial, contact, and activity reports for a date range.
+- Create encrypted, checksum-verified CRM snapshots from the Backups resource. Restore replaces CRM business records and requires confirmation.
+- Store external-service credentials encrypted at rest from the Profile page.
+- Use granular resource permissions or the unrestricted `super-admin` role.
 
-## Contributing
+## API
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Sanctum-authenticated CRUD endpoints are available for:
 
-## Code of Conduct
+```text
+/api/companies
+/api/contacts
+/api/deals
+/api/tasks
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+API access uses the same granular permissions as Filament, such as `view_any_contacts`, `create_contacts`, and `update_contacts`. Issue tokens only to administrator accounts with the required role permissions.
 
-## Security Vulnerabilities
+## Security and deployment
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+- Set `APP_ENV=production`, `APP_DEBUG=false`, a unique `APP_KEY`, and the canonical HTTPS `APP_URL`.
+- Set `SESSION_SECURE_COOKIE=true` behind HTTPS.
+- Set `CORS_ALLOWED_ORIGINS` to a comma-separated allowlist; wildcard origins are not used.
+- Configure SMTP, a durable queue, scheduled backups, log retention, and off-host storage according to your recovery policy.
+- Keep `composer.lock` and `package-lock.json` committed and run dependency audits in CI.
+- Run database migrations before deploying application workers, then restart queue workers.
 
-## License
+## Quality gates
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+rtk vendor/bin/pint --test
+rtk php artisan test
+rtk npm run build
+rtk composer validate --strict
+rtk composer audit --locked
+rtk npm audit
+```
+
+Tests use in-memory SQLite through `phpunit.xml` and `.env.testing`. Feature coverage includes authentication, authorization, every resource page, CRUD, public submissions, API access, workflow persistence, encryption, audit logs, soft deletion, backups, reporting, and lead conversion. Unit coverage includes model contracts and application services.

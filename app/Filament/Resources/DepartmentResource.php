@@ -20,6 +20,8 @@ use Filament\Tables\Table;
 
 class DepartmentResource extends Resource
 {
+    use Concerns\HasResourcePermissions;
+
     protected static ?string $model = Department::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-building-office';

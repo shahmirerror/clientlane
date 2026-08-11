@@ -16,6 +16,8 @@ use Filament\Tables\Table;
 
 class ReportResource extends Resource
 {
+    use Concerns\HasResourcePermissions;
+
     protected static ?string $model = Report::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-presentation-chart-line';

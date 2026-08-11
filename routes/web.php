@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\FormSubmissionController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -13,7 +14,9 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-// Default route
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::redirect('/', '/admin');
+
+Route::get('/forms/{form}', [FormSubmissionController::class, 'create'])->name('forms.show');
+Route::post('/forms/{form}', [FormSubmissionController::class, 'store'])
+    ->middleware('throttle:20,1')
+    ->name('forms.submit');

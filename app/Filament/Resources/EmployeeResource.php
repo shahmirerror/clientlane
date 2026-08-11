@@ -21,6 +21,8 @@ use Filament\Tables\Table;
 
 class EmployeeResource extends Resource
 {
+    use Concerns\HasResourcePermissions;
+
     protected static ?string $model = Employee::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user-group';

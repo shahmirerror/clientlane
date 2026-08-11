@@ -7,9 +7,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class Milestone extends Model
 {
-    use HasFactory;
+    use Concerns\HasRecordLifecycle, HasFactory;
 
     protected $fillable = [
+        'project_id',
         'title',
         'description',
         'due_date',
@@ -22,5 +23,10 @@ class Milestone extends Model
             'due_date' => 'date',
             'completed' => 'boolean',
         ];
+    }
+
+    public function project()
+    {
+        return $this->belongsTo(Project::class);
     }
 }

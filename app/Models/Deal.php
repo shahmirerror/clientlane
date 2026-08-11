@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Deal extends Model
 {
-    use HasFactory;
+    use Concerns\HasRecordLifecycle, HasFactory;
 
     protected $fillable = [
         'contact_id',
@@ -20,5 +20,10 @@ class Deal extends Model
     public function contact()
     {
         return $this->belongsTo(Contact::class);
+    }
+
+    public function company()
+    {
+        return $this->belongsTo(Company::class);
     }
 }

@@ -2,14 +2,16 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class FormField extends Model
 {
-    use HasFactory;
+    use Concerns\HasRecordLifecycle;
 
     protected $fillable = ['type', 'name', 'config'];
 
-    protected $casts = ['config' => 'json'];
+    protected function casts(): array
+    {
+        return ['config' => 'array'];
+    }
 }

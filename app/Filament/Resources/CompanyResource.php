@@ -12,10 +12,13 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 class CompanyResource extends Resource
 {
+    use Concerns\HasResourcePermissions;
+
     protected static ?string $model = Company::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-building-library';
@@ -29,6 +32,7 @@ class CompanyResource extends Resource
             ->components([
                 TextInput::make('name')
                     ->required()
+                    ->unique(ignoreRecord: true)
                     ->maxLength(255),
 
                 TextInput::make('email')
@@ -57,7 +61,12 @@ class CompanyResource extends Resource
     {
         return $table
             ->columns([
-                //
+                TextColumn::make('name')->searchable()->sortable(),
+                TextColumn::make('email')->searchable(),
+                TextColumn::make('phone')->searchable(),
+                TextColumn::make('city')->sortable(),
+                TextColumn::make('country')->sortable(),
+                TextColumn::make('contacts_count')->counts('contacts')->label('Contacts')->sortable(),
             ])
             ->filters([
                 //

@@ -7,11 +7,21 @@ use Illuminate\Database\Eloquent\Model;
 
 class SalesReport extends Model
 {
-    use HasFactory;
+    use Concerns\HasRecordLifecycle, HasFactory;
 
     protected $fillable = [
-        // Define the fillable attributes for the Sales Report
+        'title',
+        'total_sales',
+        'period_start',
+        'period_end',
     ];
 
-    // Define any relationships or methods as needed
+    protected function casts(): array
+    {
+        return [
+            'total_sales' => 'decimal:2',
+            'period_start' => 'date',
+            'period_end' => 'date',
+        ];
+    }
 }

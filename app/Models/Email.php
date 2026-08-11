@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Email extends Model
 {
-    use HasFactory;
+    use Concerns\HasRecordLifecycle, HasFactory;
 
     protected $fillable = [
         'contact_id',
@@ -15,6 +15,7 @@ class Email extends Model
         'body',
         'sent_at',
         'status',
+        'failure_reason',
     ];
 
     public function contact()

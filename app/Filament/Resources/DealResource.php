@@ -13,11 +13,14 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
 class DealResource extends Resource
 {
+    use Concerns\HasResourcePermissions;
+
     protected static ?string $model = Deal::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-numbered-list';
@@ -37,6 +40,11 @@ class DealResource extends Resource
                     ->searchable(['first_name', 'last_name'])
                     ->preload()
                     ->required(),
+
+                Select::make('company_id')
+                    ->relationship('company', 'name')
+                    ->searchable()
+                    ->preload(),
 
                 TextInput::make('title')
                     ->required()
@@ -63,7 +71,12 @@ class DealResource extends Resource
     {
         return $table
             ->columns([
-                //
+                TextColumn::make('title')->searchable()->sortable(),
+                TextColumn::make('contact.name')->label('Contact')->searchable(['first_name', 'last_name']),
+                TextColumn::make('company.name')->label('Company')->searchable(),
+                TextColumn::make('amount')->money('USD')->sortable(),
+                TextColumn::make('stage')->badge()->sortable(),
+                TextColumn::make('updated_at')->dateTime()->sortable(),
             ])
             ->filters([
                 //

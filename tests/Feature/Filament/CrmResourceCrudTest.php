@@ -13,6 +13,7 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class CrmResourceCrudTest extends TestCase
@@ -108,8 +109,9 @@ class CrmResourceCrudTest extends TestCase
                 'first_name' => 'Dorothy',
                 'last_name' => 'Vaughan',
                 'email' => 'dorothy@example.test',
-                'password' => 'a-secure-password',
+                'password' => 'a-secure-password-2026',
                 'is_admin' => true,
+                'roles' => [Role::findByName('super-admin')->id],
             ])
             ->call('create')
             ->assertHasNoFormErrors();
@@ -117,6 +119,7 @@ class CrmResourceCrudTest extends TestCase
         $user = User::where('email', 'dorothy@example.test')->firstOrFail();
 
         $this->assertTrue($user->is_admin);
-        $this->assertTrue(Hash::check('a-secure-password', $user->password));
+        $this->assertTrue(Hash::check('a-secure-password-2026', $user->password));
+        $this->assertTrue($user->hasRole('super-admin'));
     }
 }

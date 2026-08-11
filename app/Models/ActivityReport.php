@@ -7,11 +7,16 @@ use Illuminate\Database\Eloquent\Model;
 
 class ActivityReport extends Model
 {
-    use HasFactory;
+    use Concerns\HasRecordLifecycle, HasFactory;
 
     protected $fillable = [
-        // Define the fillable attributes for the Activity Report
+        'title',
+        'description',
+        'generated_at',
     ];
 
-    // Define any relationships or methods as needed
+    protected function casts(): array
+    {
+        return ['generated_at' => 'datetime'];
+    }
 }

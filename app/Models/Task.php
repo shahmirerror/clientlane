@@ -10,11 +10,12 @@ use Xentixar\WorkflowManager\Traits\HasWorkflows;
 
 class Task extends Model implements WorkflowsContract
 {
-    use HasFactory, HasWorkflows;
+    use Concerns\HasRecordLifecycle, HasFactory, HasWorkflows;
 
     protected $fillable = [
         'contact_id',
         'deal_id',
+        'project_id',
         'title',
         'description',
         'status',
@@ -42,5 +43,10 @@ class Task extends Model implements WorkflowsContract
     public function deal()
     {
         return $this->belongsTo(Deal::class);
+    }
+
+    public function project()
+    {
+        return $this->belongsTo(Project::class);
     }
 }
